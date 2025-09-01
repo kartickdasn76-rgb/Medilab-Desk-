@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h2>💊 Medicine Calculator</h2>
+
+  <!-- 🔍 Search Box -->
+  <input type="text" id="searchBox" placeholder="🔍 Search Medicine...">
+
+  <!-- Medicine Table -->
+  <table id="medicineTable">
+    <thead>
+      <tr>
+        <th>Medicine Name</th>
+        <th>MRP (Price)</th>
+        <th>Quantity</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" class="medName" value="Paracetamol"></td>
+        <td><input type="number" class="mrp" value="117.15" step="0.01"></td>
+        <td><input type="number" class="qty" value="0" min="0"></td>
+        <td><input type="number" class="total" value="0" readonly></td>
+      </tr>
+      <tr>
+        <td><input type="text" class="medName" value="Amoxicillin"></td>
+        <td><input type="number" class="mrp" value="65.50" step="0.01"></td>
+        <td><input type="number" class="qty" value="0" min="0"></td>
+        <td><input type="number" class="total" value="0" readonly></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Discount & Grand Total -->
+  <label>Discount (%) : <input type="number" id="percent" value="0" min="0"></label>
+  <label>Grand Total: <input type="number" id="grandTotal" readonly></label>
+
+  <script>
+    const table = document.getElementById('medicineTable');
+    const percentInput = document.getElementById('percent');
+    const grandTotalInput = document.getElementById('grandTotal');
+    const searchBox = document.getElementById('searchBox');
+
+    function calculateTotals() {
+      let subtotal = 0;
+
+      Array.from(table.tBodies[0].rows).forEach(row => {
+        const mrp = parseFloat(row.querySelector('.mrp').value) || 0;
+        const qty = parseFloat(row.querySelector('.qty').value) || 0;
+        const total = mrp * qty;
+        row.querySelector('.total').value = total.toFixed(2);
+        subtotal += total;
+      });
+
+      const discount = parseFloat(percentInput.value) || 0;
+      const grandTotal = subtotal - (subtotal * discount / 100);
+      grandTotalInput.value = grandTotal.toFixed(2);
+    }
+
+    // Search functionality
+    searchBox.addEventListener('input', () => {
+      const filter = searchBox.value.toLowerCase();
+      Array.from(table.tBodies[0].rows).forEach(row => {
+        const medName = row.querySelector('.medName').value.toLowerCase();
+        row.style.display = medName.includes(filter) ? '' : 'none';
+      });
+    });
+
+    // Auto calculation
+    table.addEventListener('input', calculateTotals);
+    percentInput.addEventListener('input', calculateTotals);
+
+    // Initial calculation
+    calculateTotals();
+  </script>
+
+</body>
+</html>
